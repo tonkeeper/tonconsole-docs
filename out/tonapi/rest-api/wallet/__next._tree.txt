@@ -1,4 +1,7 @@
 :HL["/_next/static/media/e4af272ccee01ff0-s.p.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
 :HL["/_next/static/css/3fe721d7b1408fee.css","style"]
 :HL["/_next/static/css/2f8c3c32886dfbee.css","style"]
-0:{"tree":{"name":"","param":null,"prefetchHints":4176,"slots":{"children":{"name":"(docs)","param":null,"prefetchHints":4128,"slots":{"children":{"name":"slug","param":{"type":"oc","key":"tonapi/rest-api/wallet","siblings":["_not-found","_global-error","api","llms-full.txt","llms.mdx","llms.txt","og","sitemap.xml"]},"prefetchHints":4160,"slots":{"children":{"name":"__PAGE__","param":null,"prefetchHints":4256,"slots":null}}}}}}},"staleTime":300,"buildId":"t9h_JtIlJiU7OwFFyqCsp"}
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"oc","k":"tonapi/rest-api/wallet","s":["_not-found","_global-error","api","llms-full.txt","llms.mdx","llms.txt","og","sitemap.xml"]},"h":131136,"c":"$Q3"}]]
+1:[["children",{"s":"(docs)","h":262176,"c":"$Q2"}]]
+0:{"b":"u7jJQt_aRe1BhzBrH0zSE","t":{"t":{"s":"","h":262224,"c":"$Q1"}}}

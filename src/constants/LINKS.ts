@@ -5,7 +5,7 @@ export const LINKS = {
   // PRIVACY: "#", // TODO: Add link
   SUPPORT: 'https://t.me/ton_console_bot',
   CONTACT: 'https://t.me/ton_console_bot',
-  CONSOLE: 'https://tonconsole.com',
+  CONSOLE: 'https://console.tonapi.io',
   TONAPI_TECH_CHAT: 'https://t.me/tonapitech'
 } as const;
 
@@ -16,8 +16,8 @@ export const TONORG_LINKS = {
 } as const;
 
 export const CONSOLE_LINKS = {
-  TONKEEPER_MESSAGES: `${LINKS.CONSOLE}/tonkeeper-messages`,
-  CNFT: `${LINKS.CONSOLE}/nft/cnft`
+  TONKEEPER_MESSAGES: `${LINKS.CONSOLE}/messages`,
+  CNFT: `${LINKS.CONSOLE}/nft`
 } as const;
 
 export const GITHUB_LINKS = {

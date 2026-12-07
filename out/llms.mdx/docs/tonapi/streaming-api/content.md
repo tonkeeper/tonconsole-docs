@@ -11,7 +11,7 @@
 
 All methods of the Streaming API are available without a private API key,
 but TonAPI limits a number of concurrent requests in this case.
-You should consider getting a personal API key at https://tonconsole.com/.
+You should consider getting a personal API key at https://console.tonapi.io/tonapi/api-keys.
 It's crucial for any production usage.
 
 TonAPI looks for an API key in two places in the following order:

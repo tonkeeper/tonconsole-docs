@@ -613,7 +613,7 @@ You should probably go read the full article: [original here [ru]](https://gist.
 Find the technical documentation and guides for Ton API, Ton Console, Keeper and more. Launch projects, use network, enhance your business in the ecosystem of TON blockchain.
 
 ## Value proposal [#value-proposal]
-- [Tonconsole](https://tonconsole.com/) — B2B platform for developers and product managers. Create new features, manage your business on TON, use TON API.
+- [Tonconsole](https://console.tonapi.io/) — B2B platform for developers and product managers. Create new features, manage your business on TON, use TON API.
 - [Tonviewer](https://tonviewer.com/) — observe transactions on TON blockchain.
 - [Keeper](https://keeperwallet.com/) — B2C app with 12M+ MAU and dapp browser. Get the traffic for your products.
 
@@ -624,7 +624,7 @@ Find the technical documentation and guides for Ton API, Ton Console, Keeper and
 
 <Cards>
     <Card title="Read docs" href="/tonapi" />
-    <Card title="Open TonConsole" external href="https://tonconsole.com/" />
+    <Card title="Open TonConsole" external href="https://console.tonapi.io/" />
     <Card title="Chat with team" external href={LINKS.CONTACT} />
 </Cards>
 
@@ -1528,7 +1528,7 @@ from tonutils.wallet import WalletV5R1
 
 from pytonapi import AsyncTonapi
 
-# API key to access Tonapi (obtained from https://tonconsole.com).
+# API key to access Tonapi (obtained from https://console.tonapi.io/tonapi/api-keys).
 API_KEY = "AE332...2BD5I"
 
 # Mnemonic phrase used to connect the wallet.
@@ -2181,7 +2181,7 @@ Before you begin, ensure you have the following tools and accounts set up:
 
 - **Node.js** (version >= 20)
 - **Git** installed on your computer
-- **TON API Key** from [TonConsole](https://tonconsole.com/)
+- **TON API Key** from [TonConsole](https://console.tonapi.io/tonapi/api-keys)
 - Basic knowledge of **React** and **TypeScript** (optional but recommended)
 
 ---
@@ -2622,7 +2622,7 @@ To prevent confusion, some data is hidden. However, if you require raw blockchai
 
 All methods are available without authentication, but with a rate limit of 1 request per 4 seconds (0.24 rps).
 
-To authorize your request, you will need a token, which you can obtain from https://tonconsole.com/. Here is an example of a token: `AGZVOXZ3SLHOAA4TRVL4DWQ5DUZK25MSEIGXAFHZ43TMPGXQ6NZZXEWROYSJHCONGSFITLI`.
+To authorize your request, you will need a token, which you can obtain from https://console.tonapi.io/tonapi/api-keys. Here is an example of a token: `AGZVOXZ3SLHOAA4TRVL4DWQ5DUZK25MSEIGXAFHZ43TMPGXQ6NZZXEWROYSJHCONGSFITLI`.
 
 To pass the token in your request, please add the Authorization HTTP header with the "Bearer scheme." Here is an example:
 
@@ -2635,7 +2635,7 @@ curl \
 ## Limits [#limits]
 The rate limits for all of your issued tokens are the same and match the plan you have. The rate limits are the same for both the testnet and mainnet (if you're paying for a 10 rps plan, you'll get 10 rps in the testnet and 10 rps in the mainnet).
 
-Learn more about tiers and limit on [TonConsole](https://tonconsole.com/tonapi/pricing)
+Learn more about tiers and limit on [TonConsole](https://console.tonapi.io/tonapi/pricing)
 
 ## launch you own TonAPI node [#launch-you-own-tonapi-node]
 There is a separate limited open-source version of TonAPI available at https://github.com/tonkeeper/opentonapi. This version does not require a full blockchain index.
@@ -2681,7 +2681,7 @@ The set of methods provided by the API is described [here](https://github.com/to
 To connect to the Liteserver, you need to use an application or libraries with a Liteclient function.
 You need to specify the `Server` and `Public key` or download the `global.config.json` file with the ready-made configuration for connection.
 
-You can obtain this data in [Tonconsole](https://tonconsole.com/tonapi/liteservers) after selecting a plan.
+You can obtain this data in [Tonconsole](https://console.tonapi.io/tonapi/liteservers) after selecting a plan.
 
 Access to two instances of Liteservers (`Server #1` and `Server #2`) is provided, 
 and it is better to specify both for higher fault tolerance (if your software supports it).
@@ -3243,7 +3243,7 @@ Alternatively, if you prefer not to use `npm`, the OpenAPI Generator can be inst
 
 All methods of the Streaming API are available without a private API key,
 but TonAPI limits a number of concurrent requests in this case.
-You should consider getting a personal API key at https://tonconsole.com/.
+You should consider getting a personal API key at https://console.tonapi.io/tonapi/api-keys.
 It's crucial for any production usage.
 
 TonAPI looks for an API key in two places in the following order:
@@ -3577,7 +3577,7 @@ This allows you to build applications that react to events in the blockchain.
 
 # Authentication [#authentication]
 All methods of Webhooks API require a private API key.
-You can get a personal API key at https://tonconsole.com/.
+You can get a personal API key at https://console.tonapi.io/tonapi/api-keys.
 
 Webhooks API looks for an API key in two places in the following order:
 1. In the "token" parameter of the query string.
@@ -5292,7 +5292,7 @@ To start using the GRAM Invoicing Service, follow these steps:
 
 ### Step 1: Register on Tonconsole [#step-1-register-on-tonconsole]
 
-Visit [TON Console](https://tonconsole.com/) and create an account.
+Visit [TON Console](https://console.tonapi.io/) and create an account.
 
 </Step>
 
@@ -5300,7 +5300,7 @@ Visit [TON Console](https://tonconsole.com/) and create an account.
 
 ### Step 2: Send Project ID [#step-2-send-project-id]  
 
-Find your `Project ID` on the [project settings](https://tonconsole.com/settings/edit-project) page and submit it via [this form](https://forms.gle/trMwmQv6YukduwKm6).
+Find your `Project ID` on the [project settings](https://console.tonapi.io/settings) page and submit it via [this form](https://forms.gle/trMwmQv6YukduwKm6).
 
 </Step>
 
@@ -5333,8 +5333,8 @@ If the wallet is new, **activate it by sending a small amount (e.g., `0.01 GRAM`
 Once access is granted:
 
 1. An `API token` will be created automatically.
-2. Use the [TON Console](https://tonconsole.com/) for UI or API to manage invoices (create, delete, view).
-3. Register a webhook on the [Overview page](https://tonconsole.com/invoices/dashboard) to handle invoice status changes.
+2. Use the [TON Console](https://console.tonapi.io/) for UI or API to manage invoices (create, delete, view).
+3. Register a webhook on the [Overview page](https://console.tonapi.io/invoices/dashboard) to handle invoice status changes.
 
 ---
 
@@ -5918,11 +5918,11 @@ In these Airdrop Terms of Use, We, Our, Ourselves, Us or Licensor means Scalable
 
 By using the Airdrop Solution on behalf of any Organisation, You represent and warrant that You have all necessary capacity and authority to enter into these Airdrop Terms of Use on behalf of such Organisation as a legally binding contract between such Organisation and Us in all applicable jurisdictions and that the Organisation enters into such contract.
 
-We may update these Airdrop Terms of Use, T&C Terms, Ton Console terms of use, our Privacy Policy and any of the policies or other documents referred to in them from time to time by notifying You by any other reasonable means. Such updates shall take effect within 10 days after details of them are updated (or, if earlier, of You otherwise being notified of the update). Please check our website ([https://tonconsole.com/](https://tonconsole.com/)) regularly for details of updates. If You do not agree to any such update, You should stop using the Airdrop Solution and Airdrop Data (as defined below) before the update takes effect.
+We may update these Airdrop Terms of Use, T&C Terms, Ton Console terms of use, our Privacy Policy and any of the policies or other documents referred to in them from time to time by notifying You by any other reasonable means. Such updates shall take effect within 10 days after details of them are updated (or, if earlier, of You otherwise being notified of the update). Please check our website ([https://console.tonapi.io/](https://console.tonapi.io/)) regularly for details of updates. If You do not agree to any such update, You should stop using the Airdrop Solution and Airdrop Data (as defined below) before the update takes effect.
 
 ## Airdrop Solution and how We work with Airdrop admins [#airdrop-solution-and-how-we-work-with-airdrop-admins]
 
-The Airdrop Solution allows the issuers / distributors (such issuer/distributor referred as **Airdrop admin**) to distribute their jettons (in these Airdrop Terms of Use and T&C Terms “jetton” refers to all types of tokens, irrespective of their nature) in accordance with the terms and conditions established by such Airdrop admins and regulating the participation of end users (**Recipients**) in the Airdrop admin’s airdrop program (**Airdrop**). The Airdrop Solution can be accessed at [https://tonconsole.com/](https://tonconsole.com/). The Airdrop Solution is intended to be used as an interface between: (a) our platform built on a blockchain system offered or operated by Us from time to time whether accessed via the internet, mobile device or other electronic device (Platform); and (b) the applications or services provided by You through Your software and cloud services (Application).
+The Airdrop Solution allows the issuers / distributors (such issuer/distributor referred as **Airdrop admin**) to distribute their jettons (in these Airdrop Terms of Use and T&C Terms “jetton” refers to all types of tokens, irrespective of their nature) in accordance with the terms and conditions established by such Airdrop admins and regulating the participation of end users (**Recipients**) in the Airdrop admin’s airdrop program (**Airdrop**). The Airdrop Solution can be accessed at [https://console.tonapi.io/](https://console.tonapi.io/). The Airdrop Solution is intended to be used as an interface between: (a) our platform built on a blockchain system offered or operated by Us from time to time whether accessed via the internet, mobile device or other electronic device (Platform); and (b) the applications or services provided by You through Your software and cloud services (Application).
 
 As part of use of the Airdrop Solution, You may access or otherwise use on Our Platform certain content, including software or other content, materials or data made available via Airdrop Solution  
 (**Airdrop Data**) and technical and commercial terms available at [https://docs.tonconsole.com/tonconsole/jettons/airdrop](https://docs.tonconsole.com/tonconsole/jettons/airdrop) (**T&C Terms**).

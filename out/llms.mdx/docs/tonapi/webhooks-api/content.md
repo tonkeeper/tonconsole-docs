@@ -6,7 +6,7 @@ This allows you to build applications that react to events in the blockchain.
 
 # Authentication [#authentication]
 All methods of Webhooks API require a private API key.
-You can get a personal API key at https://tonconsole.com/.
+You can get a personal API key at https://console.tonapi.io/tonapi/api-keys.
 
 Webhooks API looks for an API key in two places in the following order:
 1. In the "token" parameter of the query string.

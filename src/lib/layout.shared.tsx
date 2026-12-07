@@ -19,7 +19,7 @@ export function baseOptions(): BaseLayoutProps {
     },
     githubUrl: `https://github.com/${gitConfig.user}/${gitConfig.repo}`,
     links: [
-      { text: 'Tonconsole', url: 'https://tonconsole.com', external: true },
+      { text: 'Tonconsole', url: 'https://console.tonapi.io', external: true },
       { text: 'Support', url: 'https://t.me/ton_console_bot', external: true },
     ],
   };
