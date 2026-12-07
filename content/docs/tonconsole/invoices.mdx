@@ -83,7 +83,7 @@ A user starts the payment process on your website. The frontend sends a request 
 Your backend makes an API request to Tonconsole using the API token.  
 
 ```bash
-curl -X POST https://tonconsole.com/api/v1/services/invoices/invoice \
+curl -X POST https://console.tonapi.io/api/v1/services/invoices/invoice \
   -H 'Content-Type: application/json' \
   -H 'Authorization: Bearer <YOUR_API_TOKEN>' \
   -d '{"amount": "1000000", "life_time": 1800, "currency": "USDT", "description": "Example description"}'
@@ -219,7 +219,7 @@ Here is an example of how this can be implemented on your side.
 **Request:**
 
 ```bash
-GET https://tonconsole.com/api/v1/services/invoices/<invoice_id>?api_key=<API_KEY>
+GET https://console.tonapi.io/api/v1/services/invoices/<invoice_id>?api_key=<API_KEY>
 ```
 
 **Response:**
