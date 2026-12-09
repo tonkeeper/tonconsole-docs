@@ -4,8 +4,22 @@ seoTitle: "TON Analytics Database Schema"
 seoDescription: "Explore Tonconsole Analytics tables and fields, including resolved metadata, Jettons, NFTs and blockchain data."
 ---
 
+## Account and transaction ids
 
+Columns that reference an account (`blockchain.accounts.id`, every `*account_id` column, and `source`, `destination`, `item`, `collection`, `jetton_master` in operation tables) hold a bigint id, not an address. A raw address is `workchain:hex(address)` from `blockchain.accounts`:
 
+```sql
+-- address -> id
+SELECT id FROM blockchain.accounts
+WHERE workchain = 0 AND address = '\xb113a994b5024a16719f69139328eb759596c38a25f59028b146fecdc3621dfe';
+
+-- id -> address
+SELECT a.workchain || ':' || encode(a.address, 'hex') AS address
+FROM getmethods.get_wallet_data w
+JOIN blockchain.accounts a ON a.id = w.owner_account_id;
+```
+
+Transactions are identified by a uuid (`blockchain.transactions.id`, `trace_id`, `parent_tx_id`, `tx_id`): the first 16 bytes of the transaction hash. The full hash is `blockchain.transactions.hash`.
 
 ## Raw blockchain structures
 
@@ -13,7 +27,7 @@ seoDescription: "Explore Tonconsole Analytics tables and fields, including resol
 
 ```sql
 create table blockchain.accounts (
-	id text NOT NULL,
+	id bigint NOT NULL,
 	address bytea NOT NULL,
 	workchain smallint NOT NULL,
 	storage_used_cells numeric DEFAULT 0 NOT NULL,
@@ -55,14 +69,14 @@ create table blockchain.account_code (
 
 ```sql
 create table blockchain.transactions (
-	id bytea NOT NULL,
-	trace_id bytea,
+	id uuid NOT NULL,
+	trace_id uuid,
 	block_fake_uuid uuid NOT NULL,
 	success boolean NOT NULL,
 	hash bytea NOT NULL,
 	balance_change bigint NOT NULL,
 	end_balance bigint NOT NULL,
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	lt bigint NOT NULL,
 	prev_trans_hash bytea NOT NULL,
 	prev_trans_lt bigint NOT NULL,
@@ -133,18 +147,16 @@ create table blockchain.messages (
 	id uuid NOT NULL,
 	msg_type USER-DEFINED NOT NULL,
 	decoder_ver integer DEFAULT 0 NOT NULL,
-	trace_id bytea,
-	parent_tx_id bytea,
+	trace_id uuid,
+	parent_tx_id uuid,
 	op_code bigint,
-	decoded_operation text,
-	decoded_body jsonb,
 	init_interfaces ARRAY,
 	raw_body bytea NOT NULL,
 	init jsonb,
 	hash bytea NOT NULL,
-	source text,
+	source bigint,
 	source_extern bytea,
-	destination text,
+	destination bigint,
 	destination_extern bytea,
 	value bigint NOT NULL,
 	value_extra jsonb,
@@ -236,12 +248,12 @@ create table blockchain.configs (
 
 ```sql
 create table getmethods.get_sale_data__getgems (
-	account_id text NOT NULL,
-	marketplace_account_id text NOT NULL,
-	nft_account_id text NOT NULL,
-	nft_owner_account_id text,
-	marketplace_fee_account_id text,
-	royalty_account_id text,
+	account_id bigint NOT NULL,
+	marketplace_account_id bigint NOT NULL,
+	nft_account_id bigint NOT NULL,
+	nft_owner_account_id bigint,
+	marketplace_fee_account_id bigint,
+	royalty_account_id bigint,
 	full_price numeric NOT NULL,
 	marketplace_fee bigint NOT NULL,
 	royalty_amount bigint NOT NULL,
@@ -255,7 +267,7 @@ create table getmethods.get_sale_data__getgems (
 
 ```sql
 create table getmethods.get_validator_controller_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	state integer NOT NULL,
 	halted boolean NOT NULL,
 	approved boolean NOT NULL,
@@ -278,7 +290,7 @@ create table getmethods.get_validator_controller_data (
 
 ```sql
 create table getmethods.get_bill_amount (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	amount bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -288,7 +300,7 @@ create table getmethods.get_bill_amount (
 
 ```sql
 create table getmethods.get_lockup_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	start_time bigint NOT NULL,
 	total_duration bigint NOT NULL,
 	unlock_period bigint NOT NULL,
@@ -303,10 +315,10 @@ create table getmethods.get_lockup_data (
 
 ```sql
 create table getmethods.get_locker_bill_data (
-	account_id text NOT NULL,
-	locker_account_id text,
+	account_id bigint NOT NULL,
+	locker_account_id bigint,
 	total_coins_deposit bigint,
-	user_account_id text,
+	user_account_id bigint,
 	last_withdraw_time bigint,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -317,7 +329,7 @@ create table getmethods.get_locker_bill_data (
 
 ```sql
 create table getmethods.get_public_key (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	public_key bytea NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -327,7 +339,7 @@ create table getmethods.get_public_key (
 
 ```sql
 create table getmethods.get_telemint_token_name (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	username text NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -337,7 +349,7 @@ create table getmethods.get_telemint_token_name (
 
 ```sql
 create table getmethods.list_votes (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	proposal_hash text NOT NULL,
 	vote_create_time bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -348,7 +360,7 @@ create table getmethods.list_votes (
 
 ```sql
 create table getmethods.get_params__whalesnominator (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	enabled boolean NOT NULL,
 	updates_enables boolean NOT NULL,
 	min_stake bigint NOT NULL,
@@ -364,7 +376,7 @@ create table getmethods.get_params__whalesnominator (
 
 ```sql
 create table getmethods.is_active (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	is_active boolean,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -374,10 +386,10 @@ create table getmethods.is_active (
 
 ```sql
 create table getmethods.get_jetton_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	total_supply numeric NOT NULL,
 	mintable boolean NOT NULL,
-	admin_account_id text,
+	admin_account_id bigint,
 	content_layout bigint NOT NULL,
 	content bytea NOT NULL,
 	wallet_code bytea NOT NULL,
@@ -390,7 +402,7 @@ create table getmethods.get_jetton_data (
 
 ```sql
 create table getmethods.get_full_domain (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	domain text NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -400,7 +412,7 @@ create table getmethods.get_full_domain (
 
 ```sql
 create table getmethods.get_order_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	multisig_address text,
 	order_seqno numeric NOT NULL,
 	threshold smallint,
@@ -418,7 +430,7 @@ create table getmethods.get_order_data (
 
 ```sql
 create table getmethods.dnsresolve (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	records jsonb NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -428,7 +440,7 @@ create table getmethods.dnsresolve (
 
 ```sql
 create table getmethods.get_storage_params (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	accept_new_contracts boolean NOT NULL,
 	rate_per_mb_day bigint NOT NULL,
 	max_span bigint NOT NULL,
@@ -442,7 +454,7 @@ create table getmethods.get_storage_params (
 
 ```sql
 create table getmethods.get_torrent_hash (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	torrent_hash numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -452,11 +464,11 @@ create table getmethods.get_torrent_hash (
 
 ```sql
 create table getmethods.get_assets__dedust (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	asset0_native boolean NOT NULL,
-	asset_0_account_id text,
+	asset_0_account_id bigint,
 	asset1_native boolean NOT NULL,
-	asset_1_account_id text,
+	asset_1_account_id bigint,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -465,9 +477,9 @@ create table getmethods.get_assets__dedust (
 
 ```sql
 create table getmethods.get_subscription_data (
-	account_id text NOT NULL,
-	wallet_account_id text,
-	beneficiary_account_id text,
+	account_id bigint NOT NULL,
+	wallet_account_id bigint,
+	beneficiary_account_id bigint,
 	amount bigint NOT NULL,
 	period bigint NOT NULL,
 	start_time bigint NOT NULL,
@@ -484,12 +496,12 @@ create table getmethods.get_subscription_data (
 
 ```sql
 create table getmethods.get_pool_data__tf (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	state smallint NOT NULL,
 	nominators_count bigint NOT NULL,
 	stake_amount_sent bigint NOT NULL,
 	validator_amount bigint NOT NULL,
-	validator_account_id text,
+	validator_account_id bigint,
 	validator_reward_share bigint NOT NULL,
 	max_nominators_count bigint NOT NULL,
 	min_validator_stake bigint NOT NULL,
@@ -507,7 +519,7 @@ create table getmethods.get_pool_data__tf (
 
 ```sql
 create table getmethods.get_wallet_params (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	seqno bigint NOT NULL,
 	subwallet bigint NOT NULL,
 	public_key numeric NOT NULL,
@@ -519,7 +531,7 @@ create table getmethods.get_wallet_params (
 
 ```sql
 create table getmethods.get_reserves__dedust (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	reserve0 numeric NOT NULL,
 	reserve1 numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -534,7 +546,7 @@ create table getmethods.get_reserves__dedust (
 
 ```sql
 create table getmethods.seqno (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	state bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -544,8 +556,8 @@ create table getmethods.seqno (
 
 ```sql
 create table getmethods.get_telemint_auction_state (
-	account_id text NOT NULL,
-	bidder_account_id text,
+	account_id bigint NOT NULL,
+	bidder_account_id bigint,
 	bid bigint NOT NULL,
 	bid_ts bigint NOT NULL,
 	min_bid bigint NOT NULL,
@@ -558,7 +570,7 @@ create table getmethods.get_telemint_auction_state (
 
 ```sql
 create table getmethods.get_balances__lockup (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	ton_balance bigint NOT NULL,
 	total_restricted_value bigint NOT NULL,
 	total_locked_value bigint NOT NULL,
@@ -570,10 +582,10 @@ create table getmethods.get_balances__lockup (
 
 ```sql
 create table getmethods.get_wallet_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	balance numeric NOT NULL,
-	owner_account_id text,
-	jetton_account_id text NOT NULL,
+	owner_account_id bigint,
+	jetton_account_id bigint NOT NULL,
 	code bytea NOT NULL,
 	verified boolean,
 	indexer_last_update_lt bigint NOT NULL
@@ -584,8 +596,8 @@ create table getmethods.get_wallet_data (
 
 ```sql
 create table getmethods.get_editor (
-	account_id text NOT NULL,
-	editor_account_id text,
+	account_id bigint NOT NULL,
+	editor_account_id bigint,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -594,8 +606,8 @@ create table getmethods.get_editor (
 
 ```sql
 create table getmethods.get_auction_info (
-	account_id text NOT NULL,
-	max_bid_account_id text,
+	account_id bigint NOT NULL,
+	max_bid_account_id bigint,
 	max_bid_amount bigint NOT NULL,
 	auctions_end_time bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -606,7 +618,7 @@ create table getmethods.get_auction_info (
 
 ```sql
 create table getmethods.get_nft_api_info (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	version bigint NOT NULL,
 	uri text NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -617,8 +629,8 @@ create table getmethods.get_nft_api_info (
 
 ```sql
 create table getmethods.get_collection_data (
-	account_id text NOT NULL,
-	owner_account_id text,
+	account_id bigint NOT NULL,
+	owner_account_id bigint,
 	content_layout bigint NOT NULL,
 	collection_content bytea NOT NULL,
 	next_item_index bigint NOT NULL,
@@ -631,9 +643,9 @@ create table getmethods.get_collection_data (
 
 ```sql
 create table getmethods.get_nft_data (
-	account_id text NOT NULL,
-	owner_account_id text,
-	collection_account_id text,
+	account_id bigint NOT NULL,
+	owner_account_id bigint,
+	collection_account_id bigint,
 	init boolean NOT NULL,
 	index numeric NOT NULL,
 	content_layout bigint NOT NULL,
@@ -648,9 +660,9 @@ create table getmethods.get_nft_data (
 
 ```sql
 create table getmethods.get_members_raw__whalesnominator (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	profit_per_coin bigint NOT NULL,
-	member_account_id text NOT NULL,
+	member_account_id bigint NOT NULL,
 	balance bigint NOT NULL,
 	pending_deposit bigint NOT NULL,
 	pending_withdraw bigint NOT NULL,
@@ -664,7 +676,7 @@ create table getmethods.get_members_raw__whalesnominator (
 
 ```sql
 create table getmethods.jetton_wallet_lock_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	full_balance numeric NOT NULL,
 	individual_unlock_time bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -676,8 +688,8 @@ create table getmethods.jetton_wallet_lock_data (
 
 ```sql
 create table getmethods.get_telemint_auction_config (
-	account_id text NOT NULL,
-	beneficiar_account_id text NOT NULL,
+	account_id bigint NOT NULL,
+	beneficiar_account_id bigint NOT NULL,
 	initial_min_bid bigint NOT NULL,
 	max_bid bigint NOT NULL,
 	min_bid_step bigint NOT NULL,
@@ -691,11 +703,11 @@ create table getmethods.get_telemint_auction_config (
 
 ```sql
 create table getmethods.get_sale_data__basic (
-	account_id text NOT NULL,
-	marketplace_account_id text NOT NULL,
-	nft_account_id text NOT NULL,
-	nft_owner_account_id text,
-	royalty_account_id text,
+	account_id bigint NOT NULL,
+	marketplace_account_id bigint NOT NULL,
+	nft_account_id bigint NOT NULL,
+	nft_owner_account_id bigint,
+	royalty_account_id bigint,
 	full_price numeric NOT NULL,
 	marketplace_fee bigint NOT NULL,
 	royalty_amount bigint NOT NULL,
@@ -708,7 +720,7 @@ create table getmethods.get_sale_data__basic (
 
 ```sql
 create table getmethods.get_next_proof_info (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	next_proof bigint NOT NULL,
 	last_proof_time bigint NOT NULL,
 	max_span bigint NOT NULL,
@@ -720,15 +732,15 @@ create table getmethods.get_next_proof_info (
 
 ```sql
 create table getmethods.get_pool_data__stonfi (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	reserve0 numeric NOT NULL,
 	reserve1 numeric NOT NULL,
-	token_0_account_id text NOT NULL,
-	token_1_account_id text NOT NULL,
+	token_0_account_id bigint NOT NULL,
+	token_1_account_id bigint NOT NULL,
 	lp_fee smallint NOT NULL,
 	protocol_fee smallint NOT NULL,
 	ref_fee smallint NOT NULL,
-	protocol_fee_account_id text NOT NULL,
+	protocol_fee_account_id bigint NOT NULL,
 	collected_token0_protocol_fee numeric NOT NULL,
 	collected_token1_protocol_fee numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -739,9 +751,9 @@ create table getmethods.get_pool_data__stonfi (
 
 ```sql
 create table getmethods.get_asset__dedust (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	asset_native boolean NOT NULL,
-	asset_account_id text,
+	asset_account_id bigint,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -750,8 +762,8 @@ create table getmethods.get_asset__dedust (
 
 ```sql
 create table getmethods.get_plugin_list (
-	wallet_account_id text NOT NULL,
-	plugin_account_id text NOT NULL,
+	wallet_account_id bigint NOT NULL,
+	plugin_account_id bigint NOT NULL,
 	indexer_last_update_lt bigint
 );
 ```
@@ -760,7 +772,7 @@ create table getmethods.get_plugin_list (
 
 ```sql
 create table getmethods.get_last_fill_up_time (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	last_fill_up_time bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -770,10 +782,10 @@ create table getmethods.get_last_fill_up_time (
 
 ```sql
 create table getmethods.royalty_params (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	numerator integer NOT NULL,
 	denominator integer NOT NULL,
-	destination_account_id text NOT NULL,
+	destination_account_id bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -782,8 +794,8 @@ create table getmethods.royalty_params (
 
 ```sql
 create table getmethods.list_nominators (
-	account_id text NOT NULL,
-	nominator_account_id text NOT NULL,
+	account_id bigint NOT NULL,
+	nominator_account_id bigint NOT NULL,
 	amount bigint NOT NULL,
 	pending_deposit_amount bigint NOT NULL,
 	withdraw_requested boolean NOT NULL,
@@ -795,13 +807,13 @@ create table getmethods.list_nominators (
 
 ```sql
 create table getmethods.get_sale_data__getgems_auction (
-	account_id text NOT NULL,
-	marketplace_account_id text NOT NULL,
-	nft_account_id text NOT NULL,
-	nft_owner_account_id text,
-	marketplace_fee_account_id text,
-	royalty_account_id text,
-	last_member_account_id text,
+	account_id bigint NOT NULL,
+	marketplace_account_id bigint NOT NULL,
+	nft_account_id bigint NOT NULL,
+	nft_owner_account_id bigint,
+	marketplace_fee_account_id bigint,
+	royalty_account_id bigint,
+	last_member_account_id bigint,
 	end boolean NOT NULL,
 	end_time bigint NOT NULL,
 	full_price numeric NOT NULL,
@@ -823,7 +835,7 @@ create table getmethods.get_sale_data__getgems_auction (
 
 ```sql
 create table getmethods.get_pool_status (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	balance bigint NOT NULL,
 	balance_sent bigint NOT NULL,
 	balance_pending_deposits bigint NOT NULL,
@@ -838,7 +850,7 @@ create table getmethods.get_pool_status (
 
 ```sql
 create table getmethods.get_multisig_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	seqno numeric NOT NULL,
 	threshold smallint,
 	signers ARRAY,
@@ -851,17 +863,17 @@ create table getmethods.get_multisig_data (
 
 ```sql
 create table getmethods.get_storage_contract_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	active boolean NOT NULL,
 	balance bigint NOT NULL,
-	provider_account_id text,
+	provider_account_id bigint,
 	merkle_hash numeric NOT NULL,
 	file_size bigint NOT NULL,
 	next_proof bigint NOT NULL,
 	rate_per_mb_day bigint NOT NULL,
 	max_span bigint NOT NULL,
 	last_proof_time bigint NOT NULL,
-	client_account_id text,
+	client_account_id bigint,
 	torrent_hash numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -871,7 +883,7 @@ create table getmethods.get_storage_contract_data (
 
 ```sql
 create table getmethods.get_staking_status (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	stake_at bigint NOT NULL,
 	stake_until bigint NOT NULL,
 	stake_sent bigint NOT NULL,
@@ -887,7 +899,7 @@ create table getmethods.get_staking_status (
 
 ```sql
 create table getmethods.get_pool_full_data (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	state integer NOT NULL,
 	halted boolean NOT NULL,
 	total_balance bigint NOT NULL,
@@ -910,18 +922,18 @@ create table getmethods.get_pool_full_data (
 	min_loan_per_validator bigint NOT NULL,
 	max_loan_per_validator bigint NOT NULL,
 	governance_fee integer NOT NULL,
-	jetton_minter_account_id text NOT NULL,
+	jetton_minter_account_id bigint NOT NULL,
 	supply bigint NOT NULL,
-	deposit_payout_account_id text,
+	deposit_payout_account_id bigint,
 	requested_for_deposit bigint NOT NULL,
-	withdrawal_payout_account_id text,
+	withdrawal_payout_account_id bigint,
 	requested_for_withdrawal bigint NOT NULL,
-	sudoer_account_id text,
+	sudoer_account_id bigint,
 	sudoer_set_at integer NOT NULL,
-	governor_account_id text,
-	interest_manager_account_id text,
-	halter_account_id text,
-	approver_account_id text,
+	governor_account_id bigint,
+	interest_manager_account_id bigint,
+	halter_account_id bigint,
+	approver_account_id bigint,
 	controller_code bytea NOT NULL,
 	pool_jetton_wallet_code bytea NOT NULL,
 	payout_minter_code bytea NOT NULL,
@@ -935,7 +947,7 @@ create table getmethods.get_pool_full_data (
 
 ```sql
 create table getmethods.get_domain (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	domain text NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -945,7 +957,7 @@ create table getmethods.get_domain (
 
 ```sql
 create table getmethods.is_claimed (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	claimed boolean NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -955,7 +967,7 @@ create table getmethods.is_claimed (
 
 ```sql
 create table getmethods.is_signature_allowed (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	allowed boolean NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -965,8 +977,8 @@ create table getmethods.is_signature_allowed (
 
 ```sql
 create table getmethods.get_extensions (
-	wallet_account_id text NOT NULL,
-	extension_account_id text NOT NULL,
+	wallet_account_id bigint NOT NULL,
+	extension_account_id bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -975,7 +987,7 @@ create table getmethods.get_extensions (
 
 ```sql
 create table getmethods.get_cron_info (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	next_call_time bigint NOT NULL,
 	reward bigint NOT NULL,
 	balance_minus_amounts bigint NOT NULL,
@@ -988,7 +1000,7 @@ create table getmethods.get_cron_info (
 
 ```sql
 create table getmethods.get_display_multiplier (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	numerator numeric NOT NULL,
 	denominator numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -999,11 +1011,11 @@ create table getmethods.get_display_multiplier (
 
 ```sql
 create table getmethods.get_contract_data__airdrop_interlocker_v1 (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	is_claimed boolean NOT NULL,
 	merkle_root bytea NOT NULL,
-	receiver_account_id text NOT NULL,
-	distributor_account_id text NOT NULL,
+	receiver_account_id bigint NOT NULL,
+	distributor_account_id bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -1012,12 +1024,12 @@ create table getmethods.get_contract_data__airdrop_interlocker_v1 (
 
 ```sql
 create table getmethods.get_fix_price_data_v4 (
-	account_id text NOT NULL,
-	marketplace_account_id text NOT NULL,
-	nft_account_id text NOT NULL,
-	nft_owner_account_id text,
-	marketplace_fee_account_id text,
-	royalty_account_id text,
+	account_id bigint NOT NULL,
+	marketplace_account_id bigint NOT NULL,
+	nft_account_id bigint NOT NULL,
+	nft_owner_account_id bigint,
+	marketplace_fee_account_id bigint,
+	royalty_account_id bigint,
 	full_price numeric NOT NULL,
 	fee_percent bigint NOT NULL,
 	royalty_percent bigint NOT NULL,
@@ -1034,7 +1046,7 @@ create table getmethods.get_fix_price_data_v4 (
 
 ```sql
 create table getmethods.get_payment_info__subscription_v2 (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	contract_state integer NOT NULL,
 	payment_per_period bigint NOT NULL,
 	period bigint NOT NULL,
@@ -1050,14 +1062,14 @@ create table getmethods.get_payment_info__subscription_v2 (
 
 ```sql
 create table getmethods.get_subscription_info__v2 (
-	account_id text NOT NULL,
-	wallet_account_id text NOT NULL,
+	account_id bigint NOT NULL,
+	wallet_account_id bigint NOT NULL,
 	wallet_version bigint NOT NULL,
-	admin_account_id text NOT NULL,
+	admin_account_id bigint NOT NULL,
 	subscription_id bigint NOT NULL,
 	metadata bytea,
 	withdraw_msg_body bytea,
-	withdraw_account_id text NOT NULL,
+	withdraw_account_id bigint NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -1066,11 +1078,11 @@ create table getmethods.get_subscription_info__v2 (
 
 ```sql
 create table getmethods.get_assets__mooncx (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	asset1_native boolean NOT NULL,
-	asset_1_account_id text,
+	asset_1_account_id bigint,
 	asset2_native boolean NOT NULL,
-	asset_2_account_id text,
+	asset_2_account_id bigint,
 	indexer_last_update_lt bigint NOT NULL
 );
 ```
@@ -1079,12 +1091,12 @@ create table getmethods.get_assets__mooncx (
 
 ```sql
 create table getmethods.get_reserves__mooncx (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	asset1_native boolean NOT NULL,
-	asset_1_account_id text,
+	asset_1_account_id bigint,
 	asset1_reserves numeric NOT NULL,
 	asset2_native boolean NOT NULL,
-	asset_2_account_id text,
+	asset_2_account_id bigint,
 	asset2_reserves numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -1094,7 +1106,7 @@ create table getmethods.get_reserves__mooncx (
 
 ```sql
 create table getmethods.is_stable__dedust (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	is_stable boolean NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -1104,14 +1116,14 @@ create table getmethods.is_stable__dedust (
 
 ```sql
 create table getmethods.get_pool_data__dedust_v2 (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	status smallint NOT NULL,
 	deposit_active boolean NOT NULL,
 	swap_active boolean NOT NULL,
 	asset_x_native boolean NOT NULL,
-	asset_x_account_id text,
+	asset_x_account_id bigint,
 	asset_y_native boolean NOT NULL,
-	asset_y_account_id text,
+	asset_y_account_id bigint,
 	wallets_by_assets bytea,
 	assets_by_wallets bytea,
 	wallets_by_resolutions bytea,
@@ -1134,12 +1146,12 @@ create table getmethods.get_pool_data__dedust_v2 (
 
 ```sql
 create table getmethods.get_pool_data__coffee (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	pool_version integer NOT NULL,
 	asset1_native boolean NOT NULL,
-	asset_1_account_id text,
+	asset_1_account_id bigint,
 	asset2_native boolean NOT NULL,
-	asset_2_account_id text,
+	asset_2_account_id bigint,
 	amm_settings bytea,
 	active boolean NOT NULL,
 	amm numeric NOT NULL,
@@ -1156,17 +1168,17 @@ create table getmethods.get_pool_data__coffee (
 
 ```sql
 create table getmethods.get_pool_data__stonfi_v2 (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	is_locked boolean,
-	router_account_id text NOT NULL,
+	router_account_id bigint NOT NULL,
 	total_supply numeric NOT NULL,
 	reserve0 numeric NOT NULL,
 	reserve1 numeric NOT NULL,
-	token_0_wallet_account_id text NOT NULL,
-	token_1_wallet_account_id text NOT NULL,
+	token_0_wallet_account_id bigint NOT NULL,
+	token_1_wallet_account_id bigint NOT NULL,
 	lp_fee smallint NOT NULL,
 	protocol_fee smallint NOT NULL,
-	protocol_fee_account_id text,
+	protocol_fee_account_id bigint,
 	collected_token0_protocol_fee numeric NOT NULL,
 	collected_token1_protocol_fee numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -1177,17 +1189,17 @@ create table getmethods.get_pool_data__stonfi_v2 (
 
 ```sql
 create table getmethods.get_pool_data__stonfi_v2_stableswap (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	is_locked boolean,
-	router_account_id text NOT NULL,
+	router_account_id bigint NOT NULL,
 	total_supply numeric NOT NULL,
 	reserve0 numeric NOT NULL,
 	reserve1 numeric NOT NULL,
-	token_0_wallet_account_id text NOT NULL,
-	token_1_wallet_account_id text NOT NULL,
+	token_0_wallet_account_id bigint NOT NULL,
+	token_1_wallet_account_id bigint NOT NULL,
 	lp_fee smallint NOT NULL,
 	protocol_fee smallint NOT NULL,
-	protocol_fee_account_id text,
+	protocol_fee_account_id bigint,
 	collected_token0_protocol_fee numeric NOT NULL,
 	collected_token1_protocol_fee numeric NOT NULL,
 	additional numeric NOT NULL,
@@ -1199,17 +1211,17 @@ create table getmethods.get_pool_data__stonfi_v2_stableswap (
 
 ```sql
 create table getmethods.get_pool_data__stonfi_v2_additional (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	is_locked boolean,
-	router_account_id text NOT NULL,
+	router_account_id bigint NOT NULL,
 	total_supply numeric NOT NULL,
 	reserve0 numeric NOT NULL,
 	reserve1 numeric NOT NULL,
-	token_0_wallet_account_id text NOT NULL,
-	token_1_wallet_account_id text NOT NULL,
+	token_0_wallet_account_id bigint NOT NULL,
+	token_1_wallet_account_id bigint NOT NULL,
 	lp_fee smallint NOT NULL,
 	protocol_fee smallint NOT NULL,
-	protocol_fee_account_id text,
+	protocol_fee_account_id bigint,
 	collected_token0_protocol_fee numeric NOT NULL,
 	collected_token1_protocol_fee numeric NOT NULL,
 	amp numeric NOT NULL,
@@ -1224,7 +1236,7 @@ create table getmethods.get_pool_data__stonfi_v2_additional (
 
 ```sql
 create table getmethods.get_pool_type__stonfi_v2 (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	pool_type text NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -1234,10 +1246,10 @@ create table getmethods.get_pool_type__stonfi_v2 (
 
 ```sql
 create table getmethods.get_vault_data__stonfi_v2 (
-	account_id text NOT NULL,
-	owner_account_id text NOT NULL,
-	token_account_id text NOT NULL,
-	router_account_id text NOT NULL,
+	account_id bigint NOT NULL,
+	owner_account_id bigint NOT NULL,
+	token_account_id bigint NOT NULL,
+	router_account_id bigint NOT NULL,
 	deposited_amount numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -1247,11 +1259,11 @@ create table getmethods.get_vault_data__stonfi_v2 (
 
 ```sql
 create table getmethods.get_pool_info__bidask (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	asset_x_native boolean NOT NULL,
-	asset_x_account_id text,
+	asset_x_account_id bigint,
 	asset_y_native boolean NOT NULL,
-	asset_y_account_id text,
+	asset_y_account_id bigint,
 	bin_step numeric NOT NULL,
 	lp_fee numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
@@ -1262,7 +1274,7 @@ create table getmethods.get_pool_info__bidask (
 
 ```sql
 create table getmethods.get_active_range__bidask (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	range text,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -1272,7 +1284,7 @@ create table getmethods.get_active_range__bidask (
 
 ```sql
 create table getmethods.get_current_bin__bidask (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	bin numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
@@ -1282,7 +1294,7 @@ create table getmethods.get_current_bin__bidask (
 
 ```sql
 create table getmethods.get_sqrt_p__bidask (
-	account_id text NOT NULL,
+	account_id bigint NOT NULL,
 	sqrt_price numeric NOT NULL,
 	indexer_last_update_lt bigint NOT NULL
 );
