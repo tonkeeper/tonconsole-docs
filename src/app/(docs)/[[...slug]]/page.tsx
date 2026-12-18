@@ -9,6 +9,7 @@ import {
 } from 'fumadocs-ui/layouts/docs/page';
 import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
+import { AnalyticsShutdownBanner, isAnalyticsSlug } from '@/components/analytics-shutdown-banner';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { getPageCanonicalUrl, getPageImageUrl, getPageMarkdownUrl, appName, siteDescription } from '@/lib/shared';
@@ -25,6 +26,7 @@ export default async function Page(props: PageProps<'/[[...slug]]'>) {
 
   return (
     <DocsPage toc={page.data.toc} full={page.data.full}>
+      {isAnalyticsSlug(params.slug) && <AnalyticsShutdownBanner />}
       <DocsTitle>{page.data.title}</DocsTitle>
       {page.data.description && <DocsDescription>{page.data.description}</DocsDescription>}
       <div className="flex flex-row gap-2 items-center border-b pb-6">
