@@ -44,10 +44,7 @@
 - TON Console
   - [GRAM Payment tracker](/tonconsole/invoices)
   - [Push Notifications for Decentralized Apps](/tonconsole/tonkeeper-messages)
-  - Analytics
-    - [Analytics service](/tonconsole/analytics)
-    - [Examples](/tonconsole/analytics/examples)
-    - [All tables](/tonconsole/analytics/scheme)
+  - [Analytics](/tonconsole/analytics)
   - NFT
     - [Compressed NFTs (cNFTs)](/tonconsole/nft/cnft)
   - Jettons

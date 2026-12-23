@@ -19,7 +19,7 @@ Deploy the generated `out/` directory to a static host. Page URLs retain the ori
 
 ## Content
 
-All 55 articles from `tonconsole-docs/pages` are in `content/docs`. `meta.json` files define sidebar order and exclude the original hidden articles from navigation. Images, video, and Tonconsole icons are in `public/`.
+The articles from `tonconsole-docs/pages` are in `content/docs`. `meta.json` files define sidebar order and exclude the original hidden articles from navigation. Images, video, and Tonconsole icons are in `public/`.
 
 Tabs, callouts, cards, steps, and accordions use Fumadocs components. Imported code examples are included directly in the articles. REST API operation lists were migrated from the original project's exported OpenAPI data into Markdown, so building documentation does not require fetching the API specification.
 

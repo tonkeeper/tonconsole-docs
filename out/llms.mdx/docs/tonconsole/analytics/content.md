@@ -1,18 +1,9 @@
-# Analytics service (/tonconsole/analytics)
+# Analytics (/tonconsole/analytics)
 
-Welcome to our Analytics Service, your ultimate tool for conducting in-depth analysis and queries on the TON Blockchain
+<AnalyticsShutdownBanner>
 
-## Building graph [#building-graph]
+**Analytics has been shut down**
 
-This service allows you to visualize a graph of connections between different accounts. <br/>
-Just enter the list of accounts you are interested in and click the Run button.
+We've had to close the service earlier than the previously announced date of February 28, 2027. Queries, graphs and history are no longer available. We're sorry for the short notice. Blockchain data is available via the [REST API](/tonapi/rest-api). If you haven't finished exporting your results yet, please contact support via [@ton_console_bot](https://t.me/ton_console_bot) and we will assist you.
 
-## Query [#query]
-
-Our platform empowers you to compose and send SQL queries directly to a PostgreSQL database that indexes the entire TON Blockchain. This means you have full access to a wealth of data, enabling detailed and insightful analytics.
-
-Additionally, we offer a user-friendly interface where you can articulate your needs in simple human language. With the aid of ChatGPT, you can effortlessly convert these natural language inputs into precise SQL queries.
-
-Our service is designed to bridge the gap between complex data querying and user accessibility, making powerful blockchain analytics available to everyone.
-
-**Limitation:** Maximum query execution time is limited to 30 minutes. Queries exceeding this duration will be automatically terminated.
+</AnalyticsShutdownBanner>

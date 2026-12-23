@@ -1,9 +1,0 @@
-{
-  "title": "Analytics",
-  "icon": "TriangleAlert",
-  "pages": [
-    "index",
-    "examples",
-    "scheme"
-  ]
-}

@@ -1,12 +1,9 @@
 import { ArrowUpRight, TriangleAlert } from 'lucide-react';
+import type { ReactNode } from 'react';
 
 const supportUrl = 'https://t.me/ton_console_bot';
 
-export function isAnalyticsSlug(slug: string[] | undefined) {
-  return slug?.[0] === 'tonconsole' && slug[1] === 'analytics';
-}
-
-export function AnalyticsShutdownBanner() {
+export function AnalyticsShutdownBanner({ children }: { children: ReactNode }) {
   return (
     <div
       role="status"
@@ -17,23 +14,8 @@ export function AnalyticsShutdownBanner() {
           <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-amber-400/25 text-amber-600 ring-1 ring-amber-400/50 dark:bg-amber-400/15 dark:text-amber-300 dark:ring-amber-400/30">
             <TriangleAlert className="size-4" aria-hidden="true" />
           </span>
-          <div className="grid min-w-0 gap-0.5 text-sm">
-            <p className="font-semibold">Analytics is being discontinued</p>
-            <p className="text-pretty text-amber-900/80 dark:text-amber-100/75">
-              The service stays available until{' '}
-              <span className="font-semibold text-amber-950 dark:text-amber-50">February 28, 2027</span>. After
-              that, queries, graphs and history will no longer be accessible. Please migrate your workflows and
-              export the results you need. Can&apos;t make it in time? Contact our support via{' '}
-              <a
-                href={supportUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium underline decoration-amber-500/60 underline-offset-3 hover:decoration-current"
-              >
-                @ton_console_bot
-              </a>
-              .
-            </p>
+          <div className="grid min-w-0 gap-0.5 text-sm text-pretty text-amber-900/80 dark:text-amber-100/75 [&_a]:font-medium [&_a]:underline [&_a]:decoration-amber-500/60 [&_a]:underline-offset-3 [&_a:hover]:decoration-current [&_strong]:font-semibold [&_strong]:text-amber-950 dark:[&_strong]:text-amber-50">
+            {children}
           </div>
         </div>
         <a
